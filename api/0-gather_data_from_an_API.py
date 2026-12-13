@@ -1,30 +1,23 @@
 #!/usr/bin/python3
+"""Display the TODO list progress of a given employee."""
 import requests
 import sys
 
-if __name__ == "__main__":
-    employee_id = int(sys.argv[1])
+API_URL = "https://jsonplaceholder.typicode.com"
 
-    user_url = "https://jsonplaceholder.typicode.com/users/{}".format(
-        employee_id
-    )
-    todos_url = "https://jsonplaceholder.typicode.com/todos"
 
-    user = requests.get(user_url).json()
-    todos = requests.get(
-        todos_url, params={"userId": employee_id}
-    ).json()
+def main(employee_id):
+    """Print the completed tasks of the employee matching employee_id."""
+    user = requests.get("{}/users/{}".format(API_URL, employee_id)).json()
+    todos = requests.get("{}/todos".format(API_URL),
+                         params={"userId": employee_id}).json()
+    done = [task for task in todos if task.get("completed")]
 
-    employee_name = user.get("name")
-    completed_tasks = [task for task in todos if task.get("completed")]
-    total_tasks = len(todos)
-
-    print(
-        "Employee {} is done with tasks({}/{}):".format(
-            employee_name, len(completed_tasks), total_tasks
-        )
-    )
-
-    for task in completed_tasks:
+    print("Employee {} is done with tasks({}/{}):".format(
+        user.get("name"), len(done), len(todos)))
+    for task in done:
         print("\t {}".format(task.get("title")))
 
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]))

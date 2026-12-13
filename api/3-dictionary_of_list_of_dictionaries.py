@@ -1,30 +1,28 @@
 #!/usr/bin/python3
+"""Export the TODO lists of all employees to a JSON file."""
+import collections
 import json
 import requests
 
-if __name__ == "__main__":
-    users_url = "https://jsonplaceholder.typicode.com/users"
-    todos_url = "https://jsonplaceholder.typicode.com/todos"
+API_URL = "https://jsonplaceholder.typicode.com"
 
-    users = requests.get(users_url).json()
-    todos = requests.get(todos_url).json()
 
-    all_tasks = {}
+def main():
+    """Write the tasks of every employee to todo_all_employees.json."""
+    users = requests.get("{}/users".format(API_URL)).json()
+    todos = requests.get("{}/todos".format(API_URL)).json()
+    all_tasks = collections.OrderedDict()
 
     for user in users:
-        user_id = str(user.get("id"))
-        username = user.get("username")
+        all_tasks[str(user.get("id"))] = [collections.OrderedDict([
+            ("username", user.get("username")),
+            ("task", task.get("title")),
+            ("completed", task.get("completed"))])
+            for task in todos if task.get("userId") == user.get("id")]
 
-        all_tasks[user_id] = []
+    with open("todo_all_employees.json", "w") as json_file:
+        json.dump(all_tasks, json_file)
 
-        for task in todos:
-            if task.get("userId") == user.get("id"):
-                all_tasks[user_id].append({
-                    "username": username,
-                    "task": task.get("title"),
-                    "completed": task.get("completed")
-                })
 
-    with open("todo_all_employees.json", "w") as jsonfile:
-        json.dump(all_tasks, jsonfile)
-
+if __name__ == "__main__":
+    main()
