@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+"""Gather employee TODO list progress."""
 import csv
 import requests
 import sys
